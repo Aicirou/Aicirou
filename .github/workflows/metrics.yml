@@ -1,0 +1,43 @@
+name: Generate Metrics
+
+on:
+  schedule: [{cron: "0 0 * * *"}]  # Daily
+  workflow_dispatch:              # Manual trigger
+  push: {branches: ["master", "main"]}
+
+jobs:
+  generate-metrics:
+    runs-on: ubuntu-latest
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Update metrics')
+    environment:
+      name: production
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate metrics
+        uses: lowlighter/metrics@latest
+        with:
+          # Classic token with no scopes, from an account with no private-repo access.
+          token: ${{ secrets.PUBLIC_METRICS_TOKEN }}
+          user: Aicirou
+          template: classic
+          base: repositories
+          config_octicon: yes
+          config_padding: 0, 19%
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "${{ secrets.GIT_USERNAME }}"
+          git config user.email "${{ secrets.GIT_EMAIL }}"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git add github-metrics.svg
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Update metrics"
+            git push
+          fi
+
