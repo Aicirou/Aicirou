@@ -1,0 +1,38 @@
+name: Generate Metrics
+
+on:
+  schedule: [{cron: "0 0 * * *"}]  # Daily
+  workflow_dispatch:              # Manual trigger
+  push: {branches: ["master", "main"]}
+
+jobs:
+  generate-metrics:
+    runs-on: ubuntu-latest
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Update metrics')
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate public metrics
+        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6 # latest, pinned December 2026
+        with:
+          # The repository token cannot read private repositories on this account.
+          token: ${{ github.token }}
+          user: Aicirou
+          template: classic
+          output_action: commit
+          committer_branch: main
+          base: repositories
+          repositories_affiliations: owner
+          config_octicon: yes
+          config_timezone: Asia/Calcutta
+          config_padding: 0, 19%
+          plugin_languages: yes
+          plugin_languages_categories: markup, programming
+          plugin_languages_colors: github
+          plugin_languages_ignored: html,css
+          plugin_languages_limit: 8
+          plugin_languages_sections: most-used
+          plugin_languages_threshold: 0%
