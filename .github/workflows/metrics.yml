@@ -1,7 +1,7 @@
 name: Generate Metrics
 
 on:
-  schedule: [{cron: "0 0 * * *"}]  # Daily
+  schedule: [{cron: "0 0 1 * *"}]  # Monthly
   workflow_dispatch:              # Manual trigger
   push: {branches: ["master", "main"]}
 
